@@ -1,34 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Faith Store
 
-## Getting Started
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Better Auth · Drizzle ORM · Neon Postgres
 
-First, run the development server:
+## Setup
 
 ```bash
+npm install
+cp .env.example .env.local   # then fill in DATABASE_URL and BETTER_AUTH_SECRET
+npx auth secret              # prints a value for BETTER_AUTH_SECRET
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database and auth tables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+No tables exist yet. To create the Better Auth tables:
 
-## Learn More
+1. `npm run auth:generate` writes `src/db/schema/auth.ts`.
+2. Add `export * from "./auth";` to `src/db/schema/index.ts`.
+3. `npm run db:generate` creates a migration, then `npm run db:migrate` applies it
+   (or use `npm run db:push` while prototyping).
 
-To learn more about Next.js, take a look at the following resources:
+## Layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+drizzle.config.ts              drizzle-kit config (loads .env.local via @next/env)
+src/db/index.ts                Drizzle client over Neon's HTTP driver
+src/db/schema/index.ts         schema barrel; every table module is re-exported here
+src/lib/auth.ts                Better Auth server instance (Drizzle adapter, pg)
+src/lib/auth-client.ts         Better Auth React client
+src/app/api/auth/[...all]/     Better Auth route handler
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+| Script                  | Purpose                                     |
+| ----------------------- | ------------------------------------------- |
+| `npm run dev`           | Start the dev server                        |
+| `npm run build`         | Production build (needs `DATABASE_URL` set) |
+| `npm run lint`          | ESLint                                      |
+| `npm run typecheck`     | Generate route types and run `tsc`          |
+| `npm run auth:generate` | Generate the Better Auth Drizzle schema     |
+| `npm run db:generate`   | Create a migration from the schema          |
+| `npm run db:migrate`    | Apply migrations                            |
+| `npm run db:push`       | Push the schema directly (no migration)     |
+| `npm run db:studio`     | Open Drizzle Studio                         |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `cacheComponents` is enabled. Reading the session (`cookies()`/`headers()`) in a page
+  or layout must happen inside a `<Suspense>` boundary, or the build fails.
+- This version of Next.js ships its docs in `node_modules/next/dist/docs/`. See `AGENTS.md`.
