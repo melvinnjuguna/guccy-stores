@@ -1,1 +1,204 @@
 @import "tailwindcss";
+
+/*
+ * Faith Store design foundations. Rules and rationale: docs/design-reference.md
+ * Light theme only. Monochrome first: imagery carries the colour.
+ */
+
+@theme inline {
+  --font-sans: var(--font-hanken-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  /* Colour: ink on paper, one sparing accent, hairline greys. */
+  --color-ink: #111111;
+  --color-paper: #ffffff;
+  --color-mist: #f4f3f1; /* product image backdrop, quiet panels */
+  --color-line: #e2e0dc; /* hairline borders and dividers */
+  --color-muted: #6e6b66; /* secondary text, 5.3:1 on paper */
+  --color-accent: #7a5c3e; /* bronze; editorial moments only, 6.1:1 on paper */
+  --color-danger: #a4262c; /* form errors only, 7.2:1 on paper */
+
+  /* Type roles. Two weights only: 400 and 500. */
+  --text-label: 0.75rem; /* nav, buttons, eyebrows; always uppercase */
+  --text-label--line-height: 1rem;
+  --text-label--letter-spacing: 0.08em;
+  --text-label--font-weight: 500;
+  --text-caption: 0.75rem; /* colour names, legal, helper text */
+  --text-caption--line-height: 1.125rem;
+  --text-body: 0.875rem; /* default UI text, product name and price */
+  --text-body--line-height: 1.375rem;
+  --text-body-lg: 1rem; /* long-form copy, product descriptions */
+  --text-body-lg--line-height: 1.625rem;
+  --text-title: 1.25rem; /* section titles, product name on PDP */
+  --text-title--line-height: 1.75rem;
+  --text-title--letter-spacing: -0.005em;
+  --text-headline: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); /* editorial titles */
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -0.01em;
+  --text-display: clamp(2.5rem, 1.5rem + 4.5vw, 5rem); /* hero only, max one per page */
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.02em;
+
+  /* Layout rhythm (fluid, so no breakpoint juggling). */
+  --spacing-gutter: clamp(1rem, 0.5rem + 2vw, 2.5rem); /* page side padding */
+  --spacing-section: clamp(3rem, 2rem + 4vw, 6rem); /* between homepage modules */
+  --spacing-header: 3.5rem; /* 4rem from md, see :root below */
+  --container-page: 100rem;
+
+  /* Imagery */
+  --aspect-product: 4 / 5;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    @variant md {
+      --spacing-header: 4rem;
+    }
+  }
+
+  /* Borders default to the hairline colour instead of currentColor. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-line);
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Page width: fluid gutters, capped on very wide screens. Full-bleed media skips this. */
+  .page-container {
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  /* Buttons: square, uppercase label, 48px tall. Always pair .btn with one variant. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 1.5rem;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 0;
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    font-weight: var(--text-label--font-weight);
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition-property: background-color, border-color, color;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-standard);
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+  }
+
+  /* One primary action per view (add to bag, checkout). */
+  .btn-primary {
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+
+    @variant hover {
+      background-color: color-mix(in oklab, var(--color-ink) 82%, var(--color-paper));
+      border-color: color-mix(in oklab, var(--color-ink) 82%, var(--color-paper));
+    }
+  }
+
+  .btn-secondary {
+    background-color: transparent;
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+
+    @variant hover {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+  }
+
+  /* Over photography. */
+  .btn-inverse {
+    background-color: transparent;
+    border-color: var(--color-paper);
+    color: var(--color-paper);
+
+    @variant hover {
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+    }
+  }
+
+  /* Inline text link: thin underline that clears on hover. */
+  .link {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 200ms var(--ease-standard);
+
+    @variant hover {
+      text-decoration-color: transparent;
+    }
+  }
+
+  /* Product listing grid: 2 / 3 / 4 columns, tight columns, airy rows. */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.25rem;
+    row-gap: 2.5rem;
+
+    @variant md {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    @variant xl {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      row-gap: 3.5rem;
+    }
+  }
+}
